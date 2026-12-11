@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quadro de casos</title>
+<meta name="description" content="Quadro em cards para acompanhar cada caso do escritório, do atendimento ao protocolo. Os dados ficam só no seu aparelho.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5a1526" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c0e12" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Casos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#board">Pular para o quadro</a>
+
+<header class="top">
+ <div class="top-in">
+  <div class="brand">
+   <img src="icons/favicon.svg" alt="" width="44" height="44">
+   <div>
+    <h1>Quadro de casos</h1>
+    <p>Do atendimento ao protocolo, um card por cliente</p>
+   </div>
+  </div>
+  <div class="views" role="group" aria-label="Visualização">
+   <button type="button" data-view="quadro" aria-pressed="true">Quadro</button>
+   <button type="button" data-view="prazos" aria-pressed="false">Prazos</button>
+  </div>
+  <div class="actions">
+   <button type="button" class="btn gold" id="b-novo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Novo caso</span></button>
+   <button type="button" class="btn ghost" id="b-imp" aria-label="Importar" title="Importar casos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg><span class="lbl">Importar</span></button>
+   <button type="button" class="btn ghost" id="b-exp" aria-label="Exportar" title="Exportar backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 19h14"/></svg><span class="lbl">Exportar</span></button>
+   <button type="button" class="btn ghost" id="b-inst" aria-label="Instalar app" title="Instalar como app" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="lbl">Instalar app</span></button>
+   <button type="button" class="icon-btn" id="b-cfg" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+ </div>
+ <div class="stats" id="stats" aria-label="Resumo"></div>
+</header>
+
+<div class="filters">
+ <div class="filters-in">
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Buscar cliente, ação, processo…" aria-label="Buscar" autocomplete="off"><kbd>/</kbd></label>
+  <select id="f-area" aria-label="Filtrar por área"><option value="">Todas as áreas</option></select>
+  <select id="f-resp" aria-label="Filtrar por responsável"><option value="">Toda a equipe</option></select>
+  <button type="button" class="chip" id="f-meus" aria-pressed="false" hidden>Só os meus</button>
+  <button type="button" class="chip" id="f-prazo" aria-pressed="false">Prazo em 7 dias</button>
+  <button type="button" class="chip" id="f-docs" aria-pressed="false">Com docs pendentes</button>
+  <button type="button" class="chip" id="f-arq" aria-pressed="false">Arquivados</button>
+  <button type="button" class="link" id="f-limpar" hidden>Limpar filtros</button>
+ </div>
+</div>
+
+<div class="lembrete" id="lembrete" hidden>
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+ <span id="lembrete-t"></span>
+ <button type="button" class="btn small wine" id="lembrete-b">Exportar backup</button>
+ <button type="button" class="link" id="lembrete-x">Agora não</button>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Etapas"></nav>
+<main id="board" class="board" aria-label="Quadro de casos" tabindex="-1"></main>
+<main id="agenda" class="agenda" aria-label="Prazos" hidden></main>
+
+<section class="vazio" id="vazio" hidden>
+ <div class="vazio-card">
+  <img src="icons/favicon.svg" alt="" width="64" height="64">
+  <h2>Bem-vindo ao seu quadro</h2>
+  <p>Cada cliente vira um card, que anda pelas etapas do atendimento até o protocolo. Para começar, traga os casos que você já tem ou crie o primeiro.</p>
+  <label class="nome">Como você se chama?<input id="v-nome" placeholder="Seu primeiro nome" autocomplete="given-name"></label>
+  <div class="vazio-acts">
+   <button type="button" class="btn wine" id="v-imp">Importar casos</button>
+   <button type="button" class="btn outline" id="v-novo">Criar o primeiro caso</button>
+   <button type="button" class="link" id="v-ex">Ver como fica, com exemplos</button>
+  </div>
+  <p class="fine">Os casos ficam guardados só neste aparelho. Nada é enviado para a internet.</p>
+ </div>
+</section>
+
+<footer class="rodape">
+ <p><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Os dados ficam só neste aparelho, no navegador. Exporte um backup de vez em quando. <span id="ult-backup"></span></p>
+ <button type="button" class="link" id="b-ajuda">Como usar e instalar</button>
+</footer>
+
+<!-- Ficha do caso -->
+<dialog id="dlg" class="sheet" aria-labelledby="d-titulo">
+ <form id="frm" method="dialog" novalidate>
+  <div class="sheet-head">
+   <div>
+    <p class="eyebrow" id="d-etapa"></p>
+    <h2 id="d-titulo">Caso</h2>
+   </div>
+   <button type="button" class="icon-btn x" id="d-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="tb" role="tablist">
+   <button type="button" role="tab" data-p="p-caso" aria-selected="true">Caso</button>
+   <button type="button" role="tab" data-p="p-ficha" aria-selected="false">Ficha do cliente</button>
+   <button type="button" role="tab" data-p="p-docs" aria-selected="false">Documentos <span class="cnt" id="n-docs"></span></button>
+   <button type="button" role="tab" data-p="p-and" aria-selected="false">Andamentos <span class="cnt" id="n-and"></span></button>
+  </div>
+  <div class="sheet-body">
+   <div class="pane" id="p-caso" role="tabpanel">
+    <div class="g2">
+     <label>Cliente<input id="f_cliente" required autocomplete="off"></label>
+     <label>Ação ou assunto<input id="f_acao" autocomplete="off"></label>
+    </div>
+    <div class="g2">
+     <label>Área<input id="f_area" list="areas" autocomplete="off"></label>
+     <label>Etapa<select id="f_etapa"></select></label>
+    </div>
+    <fieldset><legend>Responsáveis</legend>
+     <div class="pessoas" id="f_resp"></div>
+     <div class="add"><input id="f_resp_novo" placeholder="Outro nome" aria-label="Adicionar responsável"><button type="button" class="btn small outline" id="b_resp">Adicionar</button></div>
+    </fieldset>
+    <label>Próximo passo<input id="f_proximo" autocomplete="off"></label>
+    <div class="g2">
+     <label>Prazo<input type="date" id="f_prazo"></label>
+     <label>Nº do processo<input id="f_processo" autocomplete="off" inputmode="numeric"></label>
+    </div>
+    <label>Observações<textarea id="f_obs" rows="3"></textarea></label>
+    <p class="meta" id="f_meta"></p>
+   </div>
+   <div class="pane" id="p-ficha" role="tabpanel" hidden>
+    <div class="g2">
+     <label>Telefone ou WhatsApp<input id="f_telefone" inputmode="tel" autocomplete="off"></label>
+     <label>Cidade<input id="f_cidade" autocomplete="off"></label>
+    </div>
+    <div class="g2">
+     <label>Data do atendimento<input type="date" id="f_atendimento"></label>
+     <label>Como chegou ao escritório<input id="f_indicacao" placeholder="Indicação, rádio, Instagram…" autocomplete="off"></label>
+    </div>
+    <label>Resumo do atendimento<textarea id="f_relato" rows="6" placeholder="O que o cliente contou, o que ele quer, o que já tentou"></textarea></label>
+   </div>
+   <div class="pane" id="p-docs" role="tabpanel" hidden>
+    <p class="dica">Marque cada documento quando chegar.</p>
+    <ul class="lst" id="l_docs"></ul>
+    <div class="add"><input id="a_doc" placeholder="Ex.: comprovante de endereço" aria-label="Novo documento"><button type="button" class="btn small outline" id="b_doc">Adicionar</button></div>
+   </div>
+   <div class="pane" id="p-and" role="tabpanel" hidden>
+    <div class="add"><input type="date" id="a_and_d" aria-label="Data do andamento" class="dt"><input id="a_and" placeholder="O que aconteceu" aria-label="Novo andamento"><button type="button" class="btn small outline" id="b_and">Adicionar</button></div>
+    <ol class="linha" id="l_and"></ol>
+   </div>
+  </div>
+  <div class="sheet-foot">
+   <div><button type="button" class="btn danger-o small" id="b_del">Excluir</button><button type="button" class="btn outline small" id="b_arq">Arquivar</button></div>
+   <div><button type="button" class="btn outline" id="b_can">Cancelar</button><button type="submit" class="btn wine" id="b_ok">Salvar</button></div>
+  </div>
+ </form>
+</dialog>
+
+<!-- Importar -->
+<dialog id="imp" class="sheet" aria-labelledby="i-titulo">
+ <form id="ifrm" method="dialog" novalidate>
+  <div class="sheet-head"><div><p class="eyebrow">JSON ou CSV</p><h2 id="i-titulo">Importar casos</h2></div><button type="button" class="icon-btn x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-body">
+   <p class="dica">Escolha o arquivo exportado do quadro antigo (ou de qualquer planilha no formato abaixo), ou cole o conteúdo. Casos com o mesmo nº de processo, ou o mesmo cliente e ação, são atualizados em vez de duplicados.</p>
+   <label class="drop" id="i-drop"><input type="file" id="i_file" accept=".json,.csv,.txt,application/json,text/csv,text/plain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Escolher arquivo</b> ou arrastar para cá</span><small id="i-nome">.json ou .csv, até 5 MB</small></label>
+   <label>Ou cole o conteúdo<textarea id="i_txt" rows="6" spellcheck="false" class="mono"></textarea></label>
+   <details>
+    <summary>Formato aceito</summary>
+    <p class="dica">Uma lista em JSON, um objeto por caso. Só "cliente" é obrigatório. Etapas: atendimento, documentos, redacao, revisao, pronto, protocolado, aguardando. Datas em AAAA-MM-DD ou DD/MM/AAAA.</p>
+<pre class="fmt" id="i_fmt">[
+  {
+    "cliente": "Nome do cliente",
+    "acao": "Aposentadoria rural x INSS",
+    "area": "Previdenciário",
+    "etapa": "documentos",
+    "responsaveis": ["Seu nome"],
+    "proximo": "Pedir certidão de casamento",
+    "prazo": "2026-12-18",
+    "processo": "",
+    "obs": "",
+    "telefone": "",
+    "cidade": "",
+    "atendimento": "2026-12-11",
+    "indicacao": "",
+    "relato": "",
+    "documentos": ["RG e CPF", "Comprovante de endereço"],
+    "andamentos": [{"data": "2026-12-11", "texto": "Primeiro atendimento"}]
+  }
+]</pre>
+    <p class="dica">Em CSV, a primeira linha traz esses mesmos nomes de coluna, separados por ponto e vírgula. Em "responsaveis" e "documentos", separe os itens com |. Em "andamentos", use "DD/MM/AAAA - texto", também separados por |.</p>
+    <button type="button" class="btn small outline" id="i_copy">Copiar o modelo</button>
+   </details>
+   <div class="res" id="i_res" role="status"></div>
+   <ul class="errs" id="i_errs"></ul>
+  </div>
+  <div class="sheet-foot">
+   <div><button type="button" class="btn outline" id="i_prev">Conferir</button></div>
+   <div><button type="button" class="btn outline" data-close>Fechar</button><button type="button" class="btn wine" id="i_ok" disabled>Importar</button></div>
+  </div>
+ </form>
+</dialog>
+
+<!-- Exportar -->
+<dialog id="exp" class="sheet small" aria-labelledby="e-titulo">
+ <form method="dialog">
+  <div class="sheet-head"><div><p class="eyebrow">Backup</p><h2 id="e-titulo">Exportar casos</h2></div><button type="button" class="icon-btn x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-body">
+   <p class="dica" id="e_info"></p>
+   <div class="opts">
+    <button type="button" class="opt" id="e_json"><b>Baixar JSON</b><span>Backup completo. É o formato para importar de volta aqui ou em outro aparelho.</span></button>
+    <button type="button" class="opt" id="e_csv"><b>Baixar CSV</b><span>Abre no Excel ou no Google Planilhas.</span></button>
+    <button type="button" class="opt" id="e_copy"><b>Copiar JSON</b><span>Para colar em outro lugar, como no chat do assistente.</span></button>
+   </div>
+   <p class="res" id="e_res" role="status"></p>
+  </div>
+ </form>
+</dialog>
+
+<!-- Ajustes -->
+<dialog id="cfg" class="sheet small" aria-labelledby="c-titulo">
+ <form id="cfrm" method="dialog" novalidate>
+  <div class="sheet-head"><div><p class="eyebrow">Neste aparelho</p><h2 id="c-titulo">Ajustes</h2></div><button type="button" class="icon-btn x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-body">
+   <label>Seu nome<input id="c_nome" placeholder="Usado no filtro “Só os meus”" autocomplete="given-name"></label>
+   <label>Equipe do escritório<input id="c_equipe" placeholder="Nomes separados por vírgula" autocomplete="off"></label>
+   <label>Aparência<select id="c_tema"><option value="auto">Igual ao aparelho</option><option value="light">Clara</option><option value="dark">Escura</option></select></label>
+   <div class="perigo">
+    <p><b>Apagar dados</b><br><span class="dica" id="c_info"></span></p>
+    <div class="row">
+     <button type="button" class="btn small outline" id="c_ex" hidden>Apagar os exemplos</button>
+     <button type="button" class="btn small danger-o" id="c_tudo">Apagar todos os casos</button>
+    </div>
+   </div>
+  </div>
+  <div class="sheet-foot"><div></div><div><button type="button" class="btn outline" data-close>Cancelar</button><button type="submit" class="btn wine">Salvar</button></div></div>
+ </form>
+</dialog>
+
+<!-- Ajuda -->
+<dialog id="ajuda" class="sheet" aria-labelledby="a-titulo">
+ <form method="dialog">
+  <div class="sheet-head"><div><p class="eyebrow">Guia rápido</p><h2 id="a-titulo">Como usar e instalar</h2></div><button type="button" class="icon-btn x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sheet-body guia">
+   <h3>Trazer os casos do quadro antigo</h3>
+   <ol>
+    <li>No quadro antigo, toque em <b>Exportar</b> e depois em <b>Baixar JSON</b> (ou <b>Copiar JSON</b>).</li>
+    <li>Aqui, toque em <b>Importar</b>, escolha o arquivo (ou cole o texto), confira e toque em <b>Importar</b>.</li>
+   </ol>
+   <h3>Instalar no computador (Chrome ou Edge)</h3>
+   <ol>
+    <li>Abra este site no Chrome.</li>
+    <li>Clique em <b>Instalar app</b>, no topo, ou no ícone de instalar na barra de endereço (um monitor com uma seta).</li>
+    <li>O quadro abre em janela própria e ganha atalho no menu Iniciar.</li>
+   </ol>
+   <h3>Instalar no celular</h3>
+   <ol>
+    <li><b>Android (Chrome):</b> menu de três pontos e <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</li>
+    <li><b>iPhone (Safari):</b> botão de compartilhar e <b>Adicionar à Tela de Início</b>.</li>
+   </ol>
+   <h3>Onde ficam os dados</h3>
+   <p>Os casos ficam guardados só no navegador deste aparelho. O site não envia nada para a internet, por isso cada aparelho tem o seu quadro. Para levar os casos de um aparelho para outro, exporte em JSON num e importe no outro.</p>
+   <p>Se limpar os dados de navegação do Chrome, os casos somem. Por isso, exporte um backup de vez em quando; o quadro lembra você depois de uma semana sem backup.</p>
+   <h3>Atalhos</h3>
+   <p><kbd>/</kbd> busca, <kbd>N</kbd> novo caso, <kbd>Esc</kbd> fecha a ficha. No computador, arraste os cards entre as colunas.</p>
+  </div>
+ </form>
+</dialog>
+
+<datalist id="areas"></datalist>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-t"></span><button type="button" id="toast-b" hidden>Desfazer</button></div>
+<noscript><p class="noscript">Este quadro precisa do JavaScript ativado no navegador.</p></noscript>
+</body>
+</html>
