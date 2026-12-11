@@ -1,7 +1,7 @@
 /* Quadro de casos — tudo fica no navegador (localStorage). Nenhum dado sai do aparelho. */
 "use strict";
 (() => {
-const VERSAO = "1.0.0";
+const VERSAO = "1.1.0";
 const K_CASOS = "quadro-casos:casos", K_CFG = "quadro-casos:config", K_FIL = "quadro-casos:filtros";
 
 const ETAPAS = [
@@ -484,6 +484,7 @@ $("#e_copy").addEventListener("click", () => { const r = $("#e_res"); navigator.
 /* ---------- ajustes ---------- */
 const cdlg = $("#cfg");
 function abrirCfg() {
+ limparTroca();
  $("#c_nome").value = cfg.nome || ""; $("#c_equipe").value = cfg.equipe.join(", "); $("#c_tema").value = cfg.tema || "auto";
  const ex = [...casos.values()].filter(c => c.origem === "Exemplo").length;
  $("#c_ex").hidden = !ex;
@@ -532,6 +533,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-clos
 $$("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
 $("#b-ajuda").addEventListener("click", () => $("#ajuda").showModal());
 document.addEventListener("keydown", e => {
+ if (document.body.classList.contains("travado")) return;
  if (document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
  const t = e.target.tagName; if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") return;
  if (e.key === "/") { e.preventDefault(); $("#q").focus(); }
@@ -546,8 +548,124 @@ window.addEventListener("appinstalled", () => { promptInst = null; $("#b-inst").
 $("#b-inst").addEventListener("click", async () => { if (!promptInst) { $("#ajuda").showModal(); return; } promptInst.prompt(); try { await promptInst.userChoice; } catch (e) {} promptInst = null; $("#b-inst").hidden = true; });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
+
+/* ---------- login local: tranca o site neste aparelho ----------
+   Guarda só um hash PBKDF2 (SHA-256, com salt aleatório) da senha. A senha em si nunca é gravada.
+   Não é proteção de servidor: os dados continuam no navegador deste aparelho. */
+const K_ACESSO = "quadro-casos:acesso", K_SESSAO = "quadro-casos:sessao", ITER = 310000;
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const lerAcesso = () => { const a = lerLocal(K_ACESSO, null); return a && a.hash && a.salt && a.iter ? a : null; };
+async function derivar(senha, salt, iter) {
+ const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveBits"]);
+ return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, k, 256));
+}
+const iguais = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; };
+async function gravarAcesso(usuario, senha) {
+ const salt = crypto.getRandomValues(new Uint8Array(16));
+ const hash = await derivar(senha, salt, ITER);
+ localStorage.setItem(K_ACESSO, JSON.stringify({ v: 1, usuario: usuario.trim(), salt: b64(salt), iter: ITER, hash: b64(hash), alterado: new Date().toISOString() }));
+}
+async function conferir(usuario, senha) {
+ const a = lerAcesso(); if (!a) return false;
+ const ok = iguais(await derivar(senha, unb64(a.salt), a.iter), unb64(a.hash));
+ return ok && norm(usuario) === norm(a.usuario);
+}
+const checarSenha = (senha, senha2) => senha.length < 6 ? "A senha precisa ter pelo menos 6 caracteres." : senha !== senha2 ? "As duas senhas não são iguais." : "";
+const cripto = () => window.isSecureContext && window.crypto && crypto.subtle;
+
+let modoTrava = "entrar", erros = 0, esperaAte = 0;
+function mostrarTrava(modo) {
+ modoTrava = modo;
+ document.querySelectorAll("dialog[open]").forEach(d => d.close());
+ document.body.classList.add("travado");
+ const criar = modo === "criar";
+ $("#t-titulo").textContent = criar ? "Crie seu login" : "Entrar";
+ $("#t-sub").textContent = criar ? "Primeiro acesso neste aparelho. Escolha um usuário e uma senha para trancar o quadro." : "Digite seu usuário e senha para abrir o quadro.";
+ $("#t_l2").hidden = !criar; $("#t_senha2").required = criar;
+ $("#t_senha").autocomplete = criar ? "new-password" : "current-password";
+ $("#t_ok").textContent = criar ? "Criar login e entrar" : "Entrar";
+ $("#t_link_esq").hidden = criar; $("#t-form").hidden = false; $("#t_esq").hidden = true;
+ $("#t_senha").value = ""; $("#t_senha2").value = ""; $("#t_erro").textContent = "";
+ if (criar) $("#t_usuario").value = ""; else $("#t_usuario").value = (lerAcesso() || {}).usuario || "";
+ if (!cripto()) { $("#t_erro").textContent = "Este navegador não permite o login aqui. Abra o site pelo endereço com https."; $("#t_ok").disabled = true; }
+ setTimeout(() => ($("#t_usuario").value ? $("#t_senha") : $("#t_usuario")).focus(), 30);
+}
+function destravar() {
+ try { sessionStorage.setItem(K_SESSAO, "1"); } catch (e) {}
+ document.body.classList.remove("travado");
+ $("#b-sair").hidden = false;
+ $("#t_senha").value = ""; $("#t_senha2").value = "";
+ render();
+ if (pedidoNovo) { pedidoNovo = false; abrir(null); }
+}
+$("#t-form").addEventListener("submit", async e => {
+ e.preventDefault();
+ const erro = $("#t_erro"), btn = $("#t_ok"), u = $("#t_usuario").value.trim(), s1 = $("#t_senha").value;
+ erro.textContent = "";
+ if (!u) { erro.textContent = "Digite o usuário."; $("#t_usuario").focus(); return; }
+ if (modoTrava === "criar") {
+  const m = checarSenha(s1, $("#t_senha2").value); if (m) { erro.textContent = m; return; }
+  btn.disabled = true;
+  try { await gravarAcesso(u, s1); destravar(); toast("Login criado. Ele vale só para este aparelho."); }
+  catch (x) { erro.textContent = "Não consegui guardar o login neste navegador."; }
+  btn.disabled = false; return;
+ }
+ if (Date.now() < esperaAte) { erro.textContent = `Muitas tentativas. Espere ${Math.ceil((esperaAte - Date.now()) / 1000)} segundos.`; return; }
+ btn.disabled = true; btn.textContent = "Conferindo…";
+ let ok = false; try { ok = await conferir(u, s1); } catch (x) {}
+ btn.disabled = false; btn.textContent = "Entrar";
+ if (ok) { erros = 0; destravar(); return; }
+ erros++; $("#t_senha").value = ""; $("#t_senha").focus();
+ if (erros >= 5) { esperaAte = Date.now() + 30000; erros = 0; erro.textContent = "Usuário ou senha errados. Espere 30 segundos para tentar de novo."; }
+ else erro.textContent = "Usuário ou senha errados.";
+});
+document.addEventListener("click", e => {
+ const v = e.target.closest("[data-ver]"); if (!v) return;
+ const i = document.getElementById(v.dataset.ver), mostrar = i.type === "password";
+ i.type = mostrar ? "text" : "password"; v.textContent = mostrar ? "Ocultar" : "Mostrar"; v.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
+});
+$("#t_link_esq").addEventListener("click", () => { $("#t-form").hidden = true; $("#t_esq").hidden = false; $("#t_link_esq").hidden = true; const b = $("#t_apagar"); delete b.dataset.armed; b.classList.remove("armed"); b.textContent = "Apagar tudo deste aparelho"; });
+$("#t_voltar").addEventListener("click", () => mostrarTrava("entrar"));
+$("#t_apagar").addEventListener("click", e => {
+ const b = e.currentTarget;
+ if (!b.dataset.armed) { b.dataset.armed = "1"; b.classList.add("armed"); b.textContent = `Confirmar: apagar ${casos.size} casos e o login`; return; }
+ [K_CASOS, K_CFG, K_FIL, K_ACESSO].forEach(k => { try { localStorage.removeItem(k); } catch (x) {} });
+ try { sessionStorage.removeItem(K_SESSAO); } catch (x) {}
+ location.reload();
+});
+$("#b-sair").addEventListener("click", () => { try { sessionStorage.removeItem(K_SESSAO); } catch (x) {} mostrarTrava("entrar"); });
+window.addEventListener("storage", e => { if (e.key === K_ACESSO && !lerAcesso()) location.reload(); });
+
+function limparTroca() {
+ const a = lerAcesso();
+ $("#c_acesso").hidden = !a;
+ $("#c_s_usuario").value = a ? a.usuario : "";
+ ["#c_s_atual", "#c_s_nova", "#c_s_nova2"].forEach(s => { $(s).value = ""; });
+ $("#c_s_erro").textContent = "";
+}
+$("#c_s_ok").addEventListener("click", async () => {
+ const erro = $("#c_s_erro"), a = lerAcesso(); erro.textContent = "";
+ if (!a) return;
+ const u = $("#c_s_usuario").value.trim(), atual = $("#c_s_atual").value, n1 = $("#c_s_nova").value, n2 = $("#c_s_nova2").value;
+ if (!u) { erro.textContent = "Digite o usuário."; return; }
+ if (!atual) { erro.textContent = "Digite a senha atual."; return; }
+ const nova = n1 || n2 ? n1 : atual;
+ if (n1 || n2) { const m = checarSenha(n1, n2); if (m) { erro.textContent = m; return; } }
+ const b = $("#c_s_ok"); b.disabled = true;
+ let ok = false; try { ok = iguais(await derivar(atual, unb64(a.salt), a.iter), unb64(a.hash)); } catch (x) {}
+ if (!ok) { b.disabled = false; erro.textContent = "A senha atual está errada."; return; }
+ try { await gravarAcesso(u, nova); limparTroca(); toast(n1 ? "Senha trocada neste aparelho." : "Usuário trocado neste aparelho."); }
+ catch (x) { erro.textContent = "Não consegui guardar a troca."; }
+ b.disabled = false;
+});
+
 /* ---------- início ---------- */
+let pedidoNovo = new URLSearchParams(location.search).get("novo") === "1";
 carregar(); aplicarTema(); render();
-if (new URLSearchParams(location.search).get("novo") === "1") abrir(null);
+let sessaoAberta = false; try { sessaoAberta = sessionStorage.getItem(K_SESSAO) === "1"; } catch (e) {}
+if (!lerAcesso()) mostrarTrava("criar");
+else if (sessaoAberta) destravar();
+else mostrarTrava("entrar");
 window.__quadro = { versao: VERSAO };
 })();

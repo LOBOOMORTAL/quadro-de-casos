@@ -24,7 +24,29 @@
 <link rel="stylesheet" href="styles.css">
 <script src="app.js" defer></script>
 </head>
-<body>
+<body class="travado">
+<div class="trava" id="trava">
+ <div class="trava-card">
+  <img src="icons/favicon.svg" alt="" width="64" height="64">
+  <p class="eyebrow" id="t-eyebrow">Quadro de casos</p>
+  <h2 id="t-titulo">Entrar</h2>
+  <p class="trava-sub" id="t-sub"></p>
+  <form id="t-form" novalidate>
+   <label>Usuário<input id="t_usuario" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+   <label>Senha<span class="senha-campo"><input id="t_senha" name="password" type="password" autocomplete="current-password" required><button type="button" class="ver" data-ver="t_senha" aria-label="Mostrar senha">Mostrar</button></span></label>
+   <label id="t_l2" hidden>Repita a senha<input id="t_senha2" type="password" autocomplete="new-password"></label>
+   <p class="trava-erro" id="t_erro" role="alert"></p>
+   <button type="submit" class="btn wine cheio" id="t_ok">Entrar</button>
+  </form>
+  <div id="t_esq" hidden>
+   <p class="trava-sub">Sem a senha não dá para abrir este quadro. A única saída é apagar tudo o que está guardado neste aparelho: casos, ajustes e login. Se você tem um backup exportado, depois é só criar um novo login e importar.</p>
+   <button type="button" class="btn danger-o cheio" id="t_apagar">Apagar tudo deste aparelho</button>
+   <button type="button" class="link" id="t_voltar">Voltar para o login</button>
+  </div>
+  <button type="button" class="link" id="t_link_esq" hidden>Esqueci a senha</button>
+  <p class="trava-fine">Este login tranca o site só neste aparelho. Não é uma proteção de servidor: os casos nunca saem daqui.</p>
+ </div>
+</div>
 <a class="skip" href="#board">Pular para o quadro</a>
 
 <header class="top">
@@ -46,6 +68,7 @@
    <button type="button" class="btn ghost" id="b-exp" aria-label="Exportar" title="Exportar backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 19h14"/></svg><span class="lbl">Exportar</span></button>
    <button type="button" class="btn ghost" id="b-inst" aria-label="Instalar app" title="Instalar como app" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="lbl">Instalar app</span></button>
    <button type="button" class="icon-btn" id="b-cfg" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+   <button type="button" class="icon-btn" id="b-sair" aria-label="Sair" title="Sair e trancar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
   </div>
  </div>
  <div class="stats" id="stats" aria-label="Resumo"></div>
@@ -229,6 +252,18 @@
    <label>Seu nome<input id="c_nome" placeholder="Usado no filtro “Só os meus”" autocomplete="given-name"></label>
    <label>Equipe do escritório<input id="c_equipe" placeholder="Nomes separados por vírgula" autocomplete="off"></label>
    <label>Aparência<select id="c_tema"><option value="auto">Igual ao aparelho</option><option value="light">Clara</option><option value="dark">Escura</option></select></label>
+   <fieldset class="acesso" id="c_acesso">
+    <legend>Login deste aparelho</legend>
+    <label>Usuário<input id="c_s_usuario" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label>Senha atual<input id="c_s_atual" type="password" autocomplete="current-password"></label>
+    <div class="g2">
+     <label>Nova senha<input id="c_s_nova" type="password" autocomplete="new-password"></label>
+     <label>Repita a nova senha<input id="c_s_nova2" type="password" autocomplete="new-password"></label>
+    </div>
+    <p class="trava-erro" id="c_s_erro" role="alert"></p>
+    <div class="row"><button type="button" class="btn small outline" id="c_s_ok">Trocar usuário ou senha</button></div>
+    <p class="dica">Se esquecer a senha, a única saída é apagar os dados deste aparelho. Mantenha um backup exportado.</p>
+   </fieldset>
    <div class="perigo">
     <p><b>Apagar dados</b><br><span class="dica" id="c_info"></span></p>
     <div class="row">
@@ -265,6 +300,9 @@
    <h3>Onde ficam os dados</h3>
    <p>Os casos ficam guardados só no navegador deste aparelho. O site não envia nada para a internet, por isso cada aparelho tem o seu quadro. Para levar os casos de um aparelho para outro, exporte em JSON num e importe no outro.</p>
    <p>Se limpar os dados de navegação do Chrome, os casos somem. Por isso, exporte um backup de vez em quando; o quadro lembra você depois de uma semana sem backup.</p>
+   <h3>Login</h3>
+   <p>No primeiro acesso, cada aparelho pede para você criar um usuário e uma senha. Depois, o quadro pede o login sempre que você abrir o site ou o app de novo. O botão do cadeado, no topo, sai e tranca na hora. Para trocar a senha, vá em <b>Ajustes</b>.</p>
+   <p>O login tranca o site só neste aparelho, para quem pegar o computador ou o celular. Não é uma proteção de servidor. Se esquecer a senha, a única saída é apagar os dados do aparelho, então mantenha um backup exportado.</p>
    <h3>Atalhos</h3>
    <p><kbd>/</kbd> busca, <kbd>N</kbd> novo caso, <kbd>Esc</kbd> fecha a ficha. No computador, arraste os cards entre as colunas.</p>
   </div>
