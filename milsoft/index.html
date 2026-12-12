@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MILSOFT ADV</title>
+<meta name="description" content="Controle do escritório: clientes, processos, intimações, financeiro, parcerias e marketing.">
+<meta name="theme-color" content="#5a1526">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MILSOFT">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>try{const t=localStorage.getItem("milsoft-tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+
+<!-- Carregando -->
+<div id="carregando" class="centro"><div class="giro" aria-label="Carregando"></div></div>
+
+<!-- Login -->
+<main id="tela-login" class="entrada" hidden>
+ <div class="cartao-entrada">
+  <div class="marca-entrada">
+   <img src="../icons/icon-192.png" alt="" width="64" height="64">
+   <h1>MILSOFT ADV</h1>
+   <p>Controle do escritório</p>
+  </div>
+  <form id="form-login" novalidate>
+   <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+   <label>Senha<input type="password" name="senha" autocomplete="current-password" required minlength="6"></label>
+   <label id="campo-nome" hidden>Seu nome<input type="text" name="nome" autocomplete="name"></label>
+   <p id="msg-login" class="msg" role="status"></p>
+   <button class="btn primario" type="submit" id="btn-entrar">Entrar</button>
+  </form>
+  <div class="links-entrada">
+   <button class="link" id="alternar-cadastro" type="button">Primeiro acesso? Criar conta</button>
+   <button class="link" id="esqueci" type="button">Esqueci minha senha</button>
+  </div>
+ </div>
+</main>
+
+<!-- Aguardando liberação -->
+<main id="tela-pendente" class="entrada" hidden>
+ <div class="cartao-entrada">
+  <div class="marca-entrada">
+   <img src="../icons/icon-192.png" alt="" width="64" height="64">
+   <h1>Conta criada</h1>
+   <p id="pendente-texto">Seu acesso está aguardando liberação do administrador.</p>
+  </div>
+  <button class="btn" id="pendente-atualizar" type="button">Verificar de novo</button>
+  <button class="btn link" data-sair type="button">Sair</button>
+ </div>
+</main>
+
+<!-- Sistema -->
+<div id="tela-app" class="app" hidden>
+ <header class="top">
+  <div class="top-in">
+   <button class="icone menu-btn" id="abrir-menu" type="button" aria-label="Abrir menu">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+   </button>
+   <div class="brand">
+    <img src="../icons/icon-192.png" alt="" width="40" height="40">
+    <div><h1>MILSOFT ADV</h1><p id="sub-topo">Controle do escritório</p></div>
+   </div>
+   <button class="icone" id="tema" type="button" aria-label="Alternar tema claro/escuro">
+    <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+   </button>
+   <div class="usuario">
+    <span class="avatar" id="avatar" aria-hidden="true"></span>
+    <div class="usuario-txt"><strong id="nome-usuario"></strong><small id="papel-usuario"></small></div>
+   </div>
+  </div>
+ </header>
+
+ <div class="corpo">
+  <nav class="lateral" id="menu" aria-label="Módulos"></nav>
+  <div class="veu" id="veu" hidden></div>
+  <main class="conteudo" id="conteudo" tabindex="-1"></main>
+ </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
